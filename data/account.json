@@ -2,5 +2,21 @@
     "Janson": {
         "pin": "1234",
         "balance": 1150000.0
+    },
+    "testuser": {
+        "pin": "1234",
+        "balance": 30.0
+    },
+    "testuser2": {
+        "pin": "1234",
+        "balance": 30.0
+    },
+    "testuser3": {
+        "pin": "1234",
+        "balance": 30.0
+    },
+    "JansonGaming": {
+        "pin": "1234",
+        "balance": 150000.0
     }
 }

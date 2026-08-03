@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Transaction History</h1>
+    {% if transactions %}
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Balance After</th>
+            </tr>
+            {% for t in transactions %}
+            <tr>
+                <td>{{ t.type }}</td>
+                <td>{{ t.amount | rupiah }}</td>
+                <td>{{ t.balance_after | rupiah }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No transactions yet.</p>
+    {% endif %}
+    <a class="link" href="{{ url_for('menu') }}">Back to menu</a>
+</div>
+{% endblock %}

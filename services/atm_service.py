@@ -1,60 +1,61 @@
-from models.account import Account
-from models.transaction import Transaction
-from storage.database import load_accounts, save_accounts
+from storage.mysql_db import (
+    account_exists,
+    add_transaction,
+    create_account,
+    get_account,
+    get_transactions,
+    update_balance,
+)
+from utils.currency import format_rupiah
+
 
 class ATMService:
     def __init__(self):
-        self.account = {}
         self.current_user = None
-        self.transactions = []
-        self.load_all_accounts()
-
-    def load_all_accounts(self):
-        data = load_accounts()
-        for name, info in data.items():
-            acc = Account(info["pin"], info["balance"])
-            acc.name = name
-            self.account[name] = acc
 
     def register(self, name, pin):
-        if name in self.account:
+        if account_exists(name):
             return "Username already taken"
-        self.account[name] = Account(pin, 0)
-        self.account[name].name = name
+        create_account(name, pin)
         return f"Account {name} created"
 
     def login(self, name, pin):
-        if name not in self.account:
+        account = get_account(name)
+        if account is None:
             return "Account not found!"
-        if self.account[name].pin !=pin:
+        if account["pin"] != pin:
             return "Wrong PIN!"
         self.current_user = name
-        self.transactions = []
         return f"Welcome back, {name}!"
 
     def deposit(self, amount):
-        account = self.account[self.current_user]
-        result = account.deposit(amount)
-        self.transactions.append(Transaction("Deposit", amount, account.balance))
-        return result
+        account = get_account(self.current_user)
+        new_balance = account["balance"] + amount
+        update_balance(self.current_user, new_balance)
+        add_transaction(self.current_user, "Deposit", amount, new_balance)
+        return f"Deposited {format_rupiah(amount)}. New balance: {format_rupiah(new_balance)}"
 
     def withdraw(self, amount):
-        account = self.account[self.current_user]
-        result = account.withdraw(amount)
-        self.transactions.append(Transaction("Withdraw", amount, account.balance))
-        return result
+        account = get_account(self.current_user)
+        if amount > account["balance"]:
+            return "Insufficient funds!"
+        new_balance = account["balance"] - amount
+        update_balance(self.current_user, new_balance)
+        add_transaction(self.current_user, "Withdraw", amount, new_balance)
+        return f"Withdrew {format_rupiah(amount)}. New balance: {format_rupiah(new_balance)}"
 
     def check_balance(self):
-        account = self.account[self.current_user]
-        return f"Balance: ${account.balance}"
+        account = get_account(self.current_user)
+        return f"Balance: {format_rupiah(account['balance'])}"
+
+    def get_transactions(self):
+        return get_transactions(self.current_user)
 
     def show_transactions(self):
-        if not self.transactions:
+        txns = self.get_transactions()
+        if not txns:
             return "No transactions yet."
-        return "\n".join(str(t) for t in self.transactions)
-
-    def save(self):
-        data = {}
-        for name, acc in self.account.items():
-            data[name] = {"pin": acc.pin, "balance": acc.balance}
-        save_accounts(data)
+        return "\n".join(
+            f"{t['type']}: {format_rupiah(t['amount'])} | Balance: {format_rupiah(t['balance_after'])}"
+            for t in txns
+        )

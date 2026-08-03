@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>ATM Login</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+    <form method="post">
+        <label>Username</label>
+        <input type="text" name="name" required>
+        <label>PIN (4 digits)</label>
+        <input type="password" name="pin" maxlength="4" required>
+        <button type="submit">Login</button>
+    </form>
+    <a class="link" href="{{ url_for('register') }}">No account? Register</a>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}ATM Menu{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Welcome, {{ user }}!</h1>
+    <p><strong>{{ balance }}</strong></p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+    <form method="post" action="{{ url_for('deposit') }}">
+        <label>Amount to deposit</label>
+        <input type="number" name="amount" step="0.01" min="0.01" required>
+        <button type="submit">Deposit</button>
+    </form>
+    <form method="post" action="{{ url_for('withdraw') }}">
+        <label>Amount to withdraw</label>
+        <input type="number" name="amount" step="0.01" min="0.01" required>
+        <button type="submit">Withdraw</button>
+    </form>
+    <a class="menu-btn" href="{{ url_for('history') }}">View History</a>
+    <a class="menu-btn red" href="{{ url_for('logout') }}">Logout</a>
+</div>
+{% endblock %}

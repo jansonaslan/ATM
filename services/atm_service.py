@@ -21,7 +21,7 @@ class ATMService:
             return "Username already taken"
         self.account[name] = Account(pin, 0)
         self.account[name].name = name
-        return f"Account {name} craeted"
+        return f"Account {name} created"
 
     def login(self, name, pin):
         if name not in self.account:
@@ -41,10 +41,14 @@ class ATMService:
     def withdraw(self, amount):
         account = self.account[self.current_user]
         result = account.withdraw(amount)
-        self.transactions.append(Transaction("Withdraw,", amount, account.balance))
+        self.transactions.append(Transaction("Withdraw", amount, account.balance))
         return result
 
     def check_balance(self):
+        account = self.account[self.current_user]
+        return f"Balance: ${account.balance}"
+
+    def show_transactions(self):
         if not self.transactions:
             return "No transactions yet."
         return "\n".join(str(t) for t in self.transactions)
